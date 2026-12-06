@@ -60,8 +60,58 @@ void Update()
 
 ## 아바타 상태 동기화
 
-- 커스텀 값: `BasisNetworkShim`을 가져와 착용자가 [네트워크 이벤트](/ko/docs/scripting/networking/network-events#cilbox)를 보내고, 모든 클라이언트에서 적용하세요.
+- 커스텀 값: 아래 두 네트워크 기본 클래스 중 하나를 사용하거나 기존 `BasisNetworkShim`을 유지하세요. 착용자가 전송하고 받은 상태를 모든 클라이언트에 적용하세요.
 - 움직이는 부품: `BasisSyncedTransform`은 아바타에서 허용됩니다.
+
+## 네트워크 하위 클래스 [#networking-subclasses]
+
+아바타 전용 네트워킹을 사용하려면 `Basis.Scripts.Networking.Behaviour`의 `BasisNetworkAvatarBehaviour`를 상속하고 클래스에 `[Cilboxable]`을 지정하세요. `NetworkMessageSend` / `OnNetworkMessageReceived`, `NetworkMessageSendDirect` / `OnDirectNetworkMessageReceived`, `OnNetworkReady(bool isLocallyOwned)`, `OnNetworkTerminated(bool wasLocallyOwned)`, `ServerReductionSystemMessageSend` / `OnNetworkMessageServerReductionSystem(byte[] buffer)`를 사용하세요.
+
+```csharp title="AvatarSignal.cs (Cilbox, avatar)"
+using Basis.Network.Core;
+using Basis.Scripts.Networking.Behaviour;
+using Cilbox;
+using UnityEngine;
+
+[Cilboxable]
+public class AvatarSignal : BasisNetworkAvatarBehaviour
+{
+    public GameObject effect;
+    bool ready;
+    bool locallyOwned;
+
+    public override void OnNetworkReady(bool isLocallyOwned)
+    {
+        ready = true;
+        locallyOwned = isLocallyOwned;
+    }
+
+    public override void OnNetworkTerminated(bool wasLocallyOwned)
+    {
+        ready = false;
+        locallyOwned = false;
+    }
+
+    public void SetEffect(bool enabled)
+    {
+        if (!ready || !locallyOwned) return;
+        effect.SetActive(enabled);
+        NetworkMessageSend(new[] { enabled ? (byte)1 : (byte)0 }, DeliveryMethod.ReliableOrdered, null);
+    }
+
+    public override void OnNetworkMessageReceived(ushort sender, byte[] buffer, DeliveryMethod method)
+    {
+        if (buffer == null || buffer.Length == 0) return;
+        effect.SetActive(buffer[0] != 0);
+    }
+}
+```
+
+`[Cilboxable]`이 지정된 `BasisNetworkBehaviour`도 아바타에서 동작합니다. Basis는 아바타 어댑터를 자동으로 연결하고 `SendCustomNetworkEvent`와 `SendCustomNetworkEventDirect`를 아바타 전송 경로를 통해 `OnNetworkMessage`와 `OnDirectNetworkMessage`로 전달합니다. 여러 스크립트가 같은 GameObject를 공유해도 각 스크립트 인스턴스는 고유한 `MessageIndex`를 받습니다. 이 모드에서 `NetworkID`는 해당 인덱스를 반환합니다.
+
+<Callout type="info">
+아바타에서 일반 API를 사용할 때 `IsLocalOwner()`는 아바타가 로컬 플레이어의 것인지를 나타냅니다. `TakeOwnership()`으로 아바타를 이전할 수는 없습니다. `TakeOwnershipAsync()`는 착용자에게만 성공하고 `RequestWhoIsOwnershipAsync()`는 연결된 플레이어를 알려 줍니다. 이 모드에서는 오브젝트 소유권 콜백(`OnOwnershipTransfer`, `OnServerOwnershipDestroyed`)이 호출되지 않습니다. 착용자가 제어하는 상태는 착용자의 클라이언트에서만 보내고, 받은 상태를 모든 클라이언트에 적용하세요.
+</Callout>
 
 ## 아바타의 설정 탭
 

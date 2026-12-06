@@ -90,5 +90,5 @@ public class SyncedToggle : MonoBehaviour
 - Un joueur qui rejoint reçoit la valeur actuelle uniquement de la part du propriétaire. Comme le message contient l'état complet, le même `OnMessage` gère à la fois les changements en direct et la mise à niveau.
 
 <Callout type="info">
-Version Native : héritez de `BasisNetworkBehaviour`, remplacez les événements du shim par des surcharges de `OnNetworkMessage` et `OnPlayerJoined`, et appelez directement `TakeOwnership()` et `SendCustomNetworkEvent`.
+Vous pouvez aussi utiliser `BasisNetworkBehaviour` avec des méthodes redéfinies dans les scripts natifs et Cilbox. Pour Cilbox, gardez `[Cilboxable]`, suivez la disponibilité avec `OnNetworkReady` et remplacez les lectures de champs d'état hérités par les méthodes prises en charge. Voir [Événements réseau](/fr/docs/scripting/networking/network-events#cilbox).
 </Callout>

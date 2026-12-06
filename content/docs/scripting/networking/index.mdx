@@ -24,8 +24,8 @@ If a player who joins five minutes later needs to see it, it is **state** and be
 
 ## The building blocks
 
-- `BasisNetworkBehaviour` is the base class for networked scripts compiled into the client. It gets a network ID, an owner, and the callbacks `OnNetworkReady`, `OnNetworkMessage`, `OnOwnershipTransfer`, `OnPlayerJoined` and `OnPlayerLeft`.
-- `BasisNetworkShim` is the same thing for Cilbox scripts. A Cilbox script cannot derive from `BasisNetworkBehaviour`; it gets a `BasisNetworkShim` with `GetComponent` and subscribes to its events instead.
+- `BasisNetworkBehaviour` supports native scripts and `[Cilboxable]` content scripts. It provides a network ID, ownership, and the callbacks `OnNetworkReady`, `OnNetworkMessage`, `OnDirectNetworkMessage`, `OnOwnershipTransfer`, `OnServerOwnershipDestroyed`, `OnPlayerJoined` and `OnPlayerLeft`.
+- `BasisNetworkShim` remains a supported alternative: get it with `GetComponent<BasisNetworkShim>()` or `SafeUtil.MakeNetworkable(this)` and subscribe to its events. Existing shim scripts do not need to migrate.
 - `BasisSyncedObject` builds on `BasisNetworkBehaviour` with a compact, interpolated state stream. `BasisSyncedParameters`, `BasisSyncedTransform` and `BasisSyncedRigidbody` are ready made components on top of it.
 - `BasisPickupSyncNetworking` and `BasisSeatSync` sync pickups and seats with no code.
 
@@ -71,7 +71,7 @@ public class NetworkedCounter : BasisNetworkBehaviour
 }
 ```
 
-Native scripts like this one work in client builds. In uploaded content, write the same thing as a Cilbox script (below).
+To ship this example in content, add `using Cilbox;` and `[Cilboxable]` above the class. Keep the base class, method calls and overrides; Basis supplies the native adapter during the content build.
 
 What it shows:
 

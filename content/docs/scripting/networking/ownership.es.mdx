@@ -20,6 +20,10 @@ El servidor decide la propiedad y dos jugadores nunca pueden ser propietarios de
 | `currentOwnedPlayer` | El propietario como `BasisNetworkPlayer`. |
 | `HasNetworkID` | False hasta que el objeto está listo para la red. Antes de eso la propiedad no tiene sentido. |
 
+<Callout type="warn">
+En un receptor `BasisNetworkBehaviour` interpretado (`this`, incluidos los alias pasados por métodos auxiliares o arrays), no lea ni escriba campos de estado de red heredados como `HasNetworkID`, `IsOwnedLocallyOnServer` o `CurrentOwnerId`. Estos campos pertenecen al adaptador nativo; el analizador del editor y el hook de compilación rechazan este acceso. Use `OnNetworkReady()` para controlar la disponibilidad, `NetworkID` para el ID, `IsLocalOwner()` para la propiedad y los métodos o callbacks de propiedad. El acceso existente a campos mediante una referencia nativa real de `BasisNetworkShim` sigue siendo compatible.
+</Callout>
+
 ## Tomar la propiedad
 
 ```csharp title="Native"

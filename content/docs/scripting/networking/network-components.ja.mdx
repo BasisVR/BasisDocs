@@ -30,8 +30,8 @@ import { Callout } from 'fumadocs-ui/components/callout';
 
 ## Cilbox
 
-Cilboxスクリプトは同期コンポーネントを継承できませんが、それらと並べて配置することはできます。オブジェクトの移動は**Basis Synced Transform**に任せ、それ以外のすべてには`BasisNetworkShim`を使用してください。
+Cilboxスクリプトは独自のメッセージやコールバックのために`BasisNetworkBehaviour`を継承できます。また、既製の同期コンポーネントと一緒に`BasisNetworkShim`を使うこともできます。この機能で`BasisSyncedObject`や同期コンポーネントを継承できるようになるわけではありません。オブジェクトの移動は**Basis Synced Transform**に任せてください。
 
 ## アバター
 
-アバターでは`BasisSyncedTransform`、`BasisPickupSyncNetworking`、`BasisNetworkShim`が許可されています。[アバタースクリプティング](/ja/docs/scripting/avatar-scripting)を参照してください。
+アバターでは`BasisSyncedTransform`、`BasisPickupSyncNetworking`、`BasisNetworkShim`が許可されています。Cilboxのネットワークアダプターはビルド時に自動追加されます。参照： [アバタースクリプティング](/ja/docs/scripting/avatar-scripting).

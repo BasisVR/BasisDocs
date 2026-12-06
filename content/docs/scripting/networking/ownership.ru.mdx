@@ -20,6 +20,10 @@ import { Callout } from 'fumadocs-ui/components/callout';
 | `currentOwnedPlayer` | Владелец в виде `BasisNetworkPlayer`. |
 | `HasNetworkID` | False, пока объект не готов к работе в сети. До этого владение не имеет смысла. |
 
+<Callout type="warn">
+На интерпретируемом получателе `BasisNetworkBehaviour` (`this`, включая ссылки, переданные через вспомогательные методы или массивы) нельзя читать или записывать унаследованные поля сетевого состояния, например `HasNetworkID`, `IsOwnedLocallyOnServer` или `CurrentOwnerId`. Эти поля принадлежат нативному адаптеру; сканер редактора и обработчик сборки отклоняют такой доступ. Отслеживайте готовность через `OnNetworkReady()`, используйте `NetworkID` для ID, `IsLocalOwner()` для проверки владения, а также методы и обратные вызовы владения. Существующий доступ к полям через настоящую нативную ссылку `BasisNetworkShim` по-прежнему поддерживается.
+</Callout>
+
 ## Получение владения
 
 ```csharp title="Native"

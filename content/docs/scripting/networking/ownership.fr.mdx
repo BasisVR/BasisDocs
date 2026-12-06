@@ -20,6 +20,10 @@ C'est le serveur qui décide de la propriété, et deux joueurs ne peuvent jamai
 | `currentOwnedPlayer` | Le propriétaire sous forme de `BasisNetworkPlayer`. |
 | `HasNetworkID` | Faux tant que l'objet n'est pas prêt pour le réseau. La propriété n'a aucun sens avant cela. |
 
+<Callout type="warn">
+Sur un récepteur `BasisNetworkBehaviour` interprété (`this`, y compris les alias transmis via des méthodes auxiliaires ou des tableaux), ne lisez et ne modifiez pas les champs d'état réseau hérités tels que `HasNetworkID`, `IsOwnedLocallyOnServer` ou `CurrentOwnerId`. Ces champs appartiennent à l'adaptateur natif ; l'analyseur de l'éditeur et le hook de compilation refusent cet accès. Utilisez `OnNetworkReady()` pour suivre la disponibilité, `NetworkID` pour l'ID, `IsLocalOwner()` pour la propriété, et les méthodes ou callbacks de propriété. L'accès existant aux champs via une véritable référence native `BasisNetworkShim` reste pris en charge.
+</Callout>
+
 ## Prendre la propriété
 
 ```csharp title="Native"

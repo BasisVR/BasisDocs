@@ -30,8 +30,8 @@ The inspector shows live sync state (owner, buffer depth, bandwidth) in play mod
 
 ## Cilbox
 
-Cilbox scripts cannot derive from the sync components, but they can sit next to them: let **Basis Synced Transform** move the object and use a `BasisNetworkShim` for everything else.
+Cilbox scripts can inherit `BasisNetworkBehaviour` for custom messages and callbacks, or use `BasisNetworkShim` beside ready made sync components. This support does not enable inheritance from `BasisSyncedObject` or the sync components; let **Basis Synced Transform** move the object.
 
 ## Avatars
 
-Avatars allow `BasisSyncedTransform`, `BasisPickupSyncNetworking` and `BasisNetworkShim`. See [Avatar Scripting](/en/docs/scripting/avatar-scripting).
+Avatars allow `BasisSyncedTransform`, `BasisPickupSyncNetworking` and `BasisNetworkShim`. Cilbox networking adapters are added automatically during builds; see [Avatar Scripting](/en/docs/scripting/avatar-scripting).

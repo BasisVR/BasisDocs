@@ -90,5 +90,5 @@ public class SyncedToggle : MonoBehaviour
 - 参加するプレイヤーは、オーナーからのみ現在の値を受け取ります。メッセージが状態全体なので、同じ`OnMessage`がライブの変更と追いつきの両方を処理します。
 
 <Callout type="info">
-Native版: `BasisNetworkBehaviour`を継承し、シムのイベントを`OnNetworkMessage`と`OnPlayerJoined`のオーバーライドに置き換え、`TakeOwnership()`と`SendCustomNetworkEvent`を直接呼び出します。
+ネイティブとCilboxの両方で、`BasisNetworkBehaviour`とオーバーライドを使う方法もあります。Cilboxでは`[Cilboxable]`を残し、`OnNetworkReady`で準備状態を管理して、継承した状態フィールドの読み取りを対応するメソッドに置き換えてください。参照： [ネットワークイベント](/ja/docs/scripting/networking/network-events#cilbox).
 </Callout>

@@ -294,5 +294,5 @@ public class Gun : MonoBehaviour
 ```
 
 <Callout type="info">
-Invece di BasisNetworkBehaviour, è possibile ereditare da BasisNetworkShim per creare script in rete.
+Gli script Cilbox contrassegnati con `[Cilboxable]` possono derivare da `BasisNetworkBehaviour`, oppure da `BasisNetworkAvatarBehaviour` nella sandbox Avatar. `BasisNetworkShim` resta supportato per gli script con un componente di rete separato. [Eventi di rete](/it/docs/scripting/networking/network-events#cilbox).
 </Callout>

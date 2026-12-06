@@ -60,8 +60,58 @@ void Update()
 
 ## Synchroniser l'état de l'avatar
 
-- Valeurs personnalisées : obtenez un `BasisNetworkShim` et envoyez des [événements réseau](/fr/docs/scripting/networking/network-events#cilbox) depuis le porteur, puis appliquez-les sur chaque client.
+- Valeurs personnalisées : utilisez l'une des deux classes de base réseau ci-dessous, ou conservez un `BasisNetworkShim` existant. Envoyez depuis le porteur et appliquez l'état reçu sur chaque client.
 - Pièces mobiles : `BasisSyncedTransform` est autorisé sur les avatars.
+
+## Sous-classes réseau [#networking-subclasses]
+
+Pour le réseau propre aux avatars, héritez de `BasisNetworkAvatarBehaviour` dans `Basis.Scripts.Networking.Behaviour` et marquez la classe `[Cilboxable]`. Utilisez `NetworkMessageSend` / `OnNetworkMessageReceived`, `NetworkMessageSendDirect` / `OnDirectNetworkMessageReceived`, `OnNetworkReady(bool isLocallyOwned)`, `OnNetworkTerminated(bool wasLocallyOwned)` et `ServerReductionSystemMessageSend` / `OnNetworkMessageServerReductionSystem(byte[] buffer)`.
+
+```csharp title="AvatarSignal.cs (Cilbox, avatar)"
+using Basis.Network.Core;
+using Basis.Scripts.Networking.Behaviour;
+using Cilbox;
+using UnityEngine;
+
+[Cilboxable]
+public class AvatarSignal : BasisNetworkAvatarBehaviour
+{
+    public GameObject effect;
+    bool ready;
+    bool locallyOwned;
+
+    public override void OnNetworkReady(bool isLocallyOwned)
+    {
+        ready = true;
+        locallyOwned = isLocallyOwned;
+    }
+
+    public override void OnNetworkTerminated(bool wasLocallyOwned)
+    {
+        ready = false;
+        locallyOwned = false;
+    }
+
+    public void SetEffect(bool enabled)
+    {
+        if (!ready || !locallyOwned) return;
+        effect.SetActive(enabled);
+        NetworkMessageSend(new[] { enabled ? (byte)1 : (byte)0 }, DeliveryMethod.ReliableOrdered, null);
+    }
+
+    public override void OnNetworkMessageReceived(ushort sender, byte[] buffer, DeliveryMethod method)
+    {
+        if (buffer == null || buffer.Length == 0) return;
+        effect.SetActive(buffer[0] != 0);
+    }
+}
+```
+
+Un `BasisNetworkBehaviour` marqué `[Cilboxable]` fonctionne aussi sur les avatars. Basis lie automatiquement un adaptateur d'avatar et achemine `SendCustomNetworkEvent` et `SendCustomNetworkEventDirect` via le transport de l'avatar vers `OnNetworkMessage` et `OnDirectNetworkMessage`. Chaque instance de script reçoit son propre `MessageIndex`, même si plusieurs scripts partagent un GameObject ; `NetworkID` renvoie cet index dans ce mode.
+
+<Callout type="info">
+Avec l'API générique sur les avatars, `IsLocalOwner()` signifie que l'avatar appartient au joueur local. `TakeOwnership()` ne peut pas transférer un avatar ; `TakeOwnershipAsync()` ne réussit que pour le porteur et `RequestWhoIsOwnershipAsync()` indique le joueur lié. Les callbacks de propriété d'objet (`OnOwnershipTransfer` et `OnServerOwnershipDestroyed`) ne sont pas déclenchés dans ce mode. Envoyez l'état contrôlé par le porteur uniquement depuis son client, puis appliquez l'état reçu sur chaque client.
+</Callout>
 
 ## Onglet de paramètres sur un avatar
 

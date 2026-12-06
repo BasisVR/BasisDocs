@@ -5,7 +5,7 @@ description: 在玩家之間傳送一次性訊息、接收者、傳遞方式、�
 
 import { Callout } from 'fumadocs-ui/components/callout';
 
-網路事件是一個位元組陣列，從某位玩家的物件副本傳送到其他玩家電腦上的同一個物件。它會在 `OnNetworkMessage`（Native）或 `NetworkMessageReceived` 事件（Cilbox）中抵達。
+網路事件是從某位玩家的物件副本傳送到其他玩家機器上同一物件的位元組陣列。原生和 Cilbox 的 `BasisNetworkBehaviour` 子類別在 `OnNetworkMessage` 中接收；使用 shim 的腳本透過 `NetworkMessageReceived` 事件接收。
 
 ## 傳送
 
@@ -15,7 +15,7 @@ SendCustomNetworkEvent(byte[] buffer, DeliveryMethod method = DeliveryMethod.Unr
 
 - `recipients = null` 會傳送給除了您以外的所有人。
 - 傳入玩家 ID 陣列即可傳送給特定玩家。加入您自己的 ID，訊息就會透過網路繞回給您。
-- 物件必須已經網路就緒（`HasNetworkID` 為 true）。過早傳送會記錄錯誤且不做任何事。請從 `OnNetworkReady` 或之後開始傳送。
+- 僅在 `OnNetworkReady()` 執行後傳送。在 Cilbox 子類別中，用自行定義的欄位追蹤就緒狀態，不要讀取繼承的 `HasNetworkID`。
 
 <Callout type="warn">
 事件**不會被記住**。在事件傳送之後才加入的玩家永遠收不到它。如果事件會改變持久的狀態，也請處理[晚加入者](/tw/docs/scripting/networking/late-joiners)。
@@ -87,7 +87,13 @@ void ReadHit(byte[] buffer)
 
 ## Cilbox [#cilbox]
 
-Cilbox 腳本無法繼承 `BasisNetworkBehaviour`。請改為取得 `BasisNetworkShim`；當您呼叫 `GetComponent` 時，Cilbox 會加入該元件。在 `Start` 中訂閱，在 `OnDestroy` 中取消訂閱。
+為類別加上 `[Cilboxable]` 並繼承 `BasisNetworkBehaviour`。建置內容時，Basis 會為每個腳本建立並繫結一個原生網路配接器，將支援的呼叫轉送給它，並把網路回呼傳遞給覆寫的方法。請使用包含此支援的 SDK 建置 `.bee`，並在相容的客戶端中載入；舊內容需要重新建置以產生配接器。
+
+支援的呼叫包括 `NetworkID`、`IsLocalOwner()`、`TakeOwnership()`、`TakeOwnershipAsync()`、`RequestWhoIsOwnershipAsync()`、`SendCustomNetworkEvent()`、`SendCustomNetworkEventDirect()`、`SendCustomEventDelayedSeconds()` 和 `SendCustomEventDelayedFrames()`。視需要覆寫 `OnNetworkReady`、`OnNetworkMessage`、`OnDirectNetworkMessage`、`OnOwnershipTransfer`、`OnServerOwnershipDestroyed`、`OnPlayerJoined` 和 `OnPlayerLeft`。
+
+<Callout type="warn">
+不要在直譯執行的 `BasisNetworkBehaviour` 接收物件上（`this`，包括透過輔助方法或陣列傳遞的別名參照）讀寫繼承的網路狀態欄位，例如 `HasNetworkID`、`IsOwnedLocallyOnServer` 或 `CurrentOwnerId`。這些欄位屬於原生配接器，編輯器掃描器和建置掛鉤會拒絕此類存取。請用 `OnNetworkReady()` 追蹤就緒狀態，用 `NetworkID` 取得 ID，用 `IsLocalOwner()` 檢查擁有權，並使用擁有權方法或回呼。透過真正的原生 `BasisNetworkShim` 參照存取欄位的既有方式仍受支援。
+</Callout>
 
 ```csharp title="NetworkedCounter.cs (Cilbox)"
 using System;
@@ -96,55 +102,48 @@ using Basis.Network.Core;
 using Basis.Scripts.Networking.NetworkedAvatar;
 using Cilbox;
 using TMPro;
-using UnityEngine;
 
 [Cilboxable]
-public class NetworkedCounter : MonoBehaviour
+public class NetworkedCounter : BasisNetworkBehaviour
 {
     public TextMeshPro label;
-    BasisNetworkShim net;
     int count;
+    bool networkReady;
 
-    void Start()
+    public override void OnNetworkReady()
     {
-        net = GetComponent<BasisNetworkShim>();
-        net.NetworkMessageReceived += OnMessage;
-        net.PlayerJoined += OnPlayerJoined;
-    }
-
-    void OnDestroy()
-    {
-        if (net == null) return;
-        net.NetworkMessageReceived -= OnMessage;
-        net.PlayerJoined -= OnPlayerJoined;
+        networkReady = true;
     }
 
     public void Increment()
     {
-        net.TakeOwnership();
+        if (!networkReady) return;
+        TakeOwnership();
         count++;
         Show();
-        net.SendCustomNetworkEvent(BitConverter.GetBytes(count), DeliveryMethod.ReliableOrdered);
+        SendCustomNetworkEvent(BitConverter.GetBytes(count), DeliveryMethod.ReliableOrdered);
     }
 
-    void OnMessage(ushort sender, byte[] buffer, DeliveryMethod method)
+    public override void OnNetworkMessage(ushort sender, byte[] buffer, DeliveryMethod method)
     {
         if (buffer == null || buffer.Length < 4) return;
         count = BitConverter.ToInt32(buffer, 0);
         Show();
     }
 
-    void OnPlayerJoined(BasisNetworkPlayer player)
+    public override void OnPlayerJoined(BasisNetworkPlayer player)
     {
-        if (net.HasNetworkID && net.IsOwnedLocallyOnServer)
+        if (networkReady && IsLocalOwner())
         {
-            net.SendCustomNetworkEvent(BitConverter.GetBytes(count), DeliveryMethod.ReliableOrdered, new[] { player.playerId });
+            SendCustomNetworkEvent(BitConverter.GetBytes(count), DeliveryMethod.ReliableOrdered, new[] { player.playerId });
         }
     }
 
     void Show() => label.text = count.ToString();
 }
 ```
+
+`BasisNetworkShim` 仍是受支援的替代方案：透過 `GetComponent<BasisNetworkShim>()` 或 `SafeUtil.MakeNetworkable(this)` 取得它並訂閱事件。既有使用 shim 的腳本無需遷移。
 
 `BasisNetworkShim` 上的事件與 `BasisNetworkBehaviour` 上的覆寫方法一一對應：
 

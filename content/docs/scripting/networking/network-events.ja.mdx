@@ -5,7 +5,7 @@ description: プレイヤー間での単発メッセージの送信、受信者�
 
 import { Callout } from 'fumadocs-ui/components/callout';
 
-ネットワークイベントは、あるプレイヤーのオブジェクトのコピーから、他のプレイヤーのマシン上の同じオブジェクトへ送られるバイト配列です。`OnNetworkMessage`（Native）または`NetworkMessageReceived`イベント（Cilbox）で受け取ります。
+ネットワークイベントは、あるプレイヤーのオブジェクトのコピーから他のプレイヤー上の同じオブジェクトへ送るバイト配列です。ネイティブとCilboxの`BasisNetworkBehaviour`サブクラスは`OnNetworkMessage`で受信し、シムを使うスクリプトは`NetworkMessageReceived`イベントで受信します。
 
 ## 送信
 
@@ -15,7 +15,7 @@ SendCustomNetworkEvent(byte[] buffer, DeliveryMethod method = DeliveryMethod.Unr
 
 - `recipients = null`は自分以外の全員に送信します。
 - 特定のプレイヤーに送信するには、プレイヤーIDの配列を渡します。自分のIDを含めると、メッセージがネットワーク経由で自分にも戻ってきます。
-- オブジェクトはネットワーク準備完了（`HasNetworkID`がtrue）である必要があります。それより前に送信するとエラーがログに出力され、何も起きません。`OnNetworkReady`以降に送信してください。
+- `OnNetworkReady()`が実行されてから送信してください。Cilboxのサブクラスでは、継承した`HasNetworkID`を読む代わりに、自分で定義したフィールドで準備状態を管理します。
 
 <Callout type="warn">
 イベントは**記憶されません**。イベントが送信された後に参加したプレイヤーはそれを受け取りません。イベントが永続的な状態を変更する場合は、[途中参加者](/ja/docs/scripting/networking/late-joiners)にも対応してください。
@@ -87,7 +87,13 @@ void ReadHit(byte[] buffer)
 
 ## Cilbox [#cilbox]
 
-Cilboxスクリプトは`BasisNetworkBehaviour`を継承できません。代わりに`BasisNetworkShim`を取得してください。`GetComponent`を呼ぶとCilboxがコンポーネントを追加します。`Start`で購読し、`OnDestroy`で購読解除します。
+クラスに`[Cilboxable]`を付け、`BasisNetworkBehaviour`を継承します。コンテンツのビルド時に、Basisはスクリプトごとにネイティブのネットワークアダプターを作成して関連付け、対応する呼び出しを転送し、ネットワークコールバックをオーバーライドしたメソッドに届けます。この機能を含むSDKで`.bee`をビルドし、対応するクライアントで読み込んでください。古いコンテンツは再ビルドしてアダプターを生成します。
+
+対応する呼び出しは`NetworkID`、`IsLocalOwner()`、`TakeOwnership()`、`TakeOwnershipAsync()`、`RequestWhoIsOwnershipAsync()`、`SendCustomNetworkEvent()`、`SendCustomNetworkEventDirect()`、`SendCustomEventDelayedSeconds()`、`SendCustomEventDelayedFrames()`です。必要に応じて`OnNetworkReady`、`OnNetworkMessage`、`OnDirectNetworkMessage`、`OnOwnershipTransfer`、`OnServerOwnershipDestroyed`、`OnPlayerJoined`、`OnPlayerLeft`をオーバーライドしてください。
+
+<Callout type="warn">
+インタープリターで実行される`BasisNetworkBehaviour`の受信側（`this`、およびヘルパーメソッドや配列を介した別名参照）から、`HasNetworkID`、`IsOwnedLocallyOnServer`、`CurrentOwnerId`などの継承したネットワーク状態フィールドを読み書きしないでください。これらはネイティブアダプターのフィールドであり、エディターのスキャナーとビルドフックがこのアクセスを拒否します。準備状態は`OnNetworkReady()`、IDは`NetworkID`、所有権は`IsLocalOwner()`や所有権メソッド、コールバックで扱ってください。実際のネイティブ`BasisNetworkShim`参照を介した既存のフィールドアクセスは引き続きサポートされます。
+</Callout>
 
 ```csharp title="NetworkedCounter.cs (Cilbox)"
 using System;
@@ -96,55 +102,48 @@ using Basis.Network.Core;
 using Basis.Scripts.Networking.NetworkedAvatar;
 using Cilbox;
 using TMPro;
-using UnityEngine;
 
 [Cilboxable]
-public class NetworkedCounter : MonoBehaviour
+public class NetworkedCounter : BasisNetworkBehaviour
 {
     public TextMeshPro label;
-    BasisNetworkShim net;
     int count;
+    bool networkReady;
 
-    void Start()
+    public override void OnNetworkReady()
     {
-        net = GetComponent<BasisNetworkShim>();
-        net.NetworkMessageReceived += OnMessage;
-        net.PlayerJoined += OnPlayerJoined;
-    }
-
-    void OnDestroy()
-    {
-        if (net == null) return;
-        net.NetworkMessageReceived -= OnMessage;
-        net.PlayerJoined -= OnPlayerJoined;
+        networkReady = true;
     }
 
     public void Increment()
     {
-        net.TakeOwnership();
+        if (!networkReady) return;
+        TakeOwnership();
         count++;
         Show();
-        net.SendCustomNetworkEvent(BitConverter.GetBytes(count), DeliveryMethod.ReliableOrdered);
+        SendCustomNetworkEvent(BitConverter.GetBytes(count), DeliveryMethod.ReliableOrdered);
     }
 
-    void OnMessage(ushort sender, byte[] buffer, DeliveryMethod method)
+    public override void OnNetworkMessage(ushort sender, byte[] buffer, DeliveryMethod method)
     {
         if (buffer == null || buffer.Length < 4) return;
         count = BitConverter.ToInt32(buffer, 0);
         Show();
     }
 
-    void OnPlayerJoined(BasisNetworkPlayer player)
+    public override void OnPlayerJoined(BasisNetworkPlayer player)
     {
-        if (net.HasNetworkID && net.IsOwnedLocallyOnServer)
+        if (networkReady && IsLocalOwner())
         {
-            net.SendCustomNetworkEvent(BitConverter.GetBytes(count), DeliveryMethod.ReliableOrdered, new[] { player.playerId });
+            SendCustomNetworkEvent(BitConverter.GetBytes(count), DeliveryMethod.ReliableOrdered, new[] { player.playerId });
         }
     }
 
     void Show() => label.text = count.ToString();
 }
 ```
+
+`BasisNetworkShim`も引き続き利用できます。`GetComponent<BasisNetworkShim>()`または`SafeUtil.MakeNetworkable(this)`で取得し、イベントを購読してください。既存のシムを使うスクリプトを移行する必要はありません。
 
 `BasisNetworkShim`のイベントは`BasisNetworkBehaviour`のオーバーライドに対応しています。
 

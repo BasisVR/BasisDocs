@@ -24,8 +24,8 @@ import { Callout } from 'fumadocs-ui/components/callout';
 
 ## 구성 요소
 
-- `BasisNetworkBehaviour`는 클라이언트에 컴파일되는 네트워크 스크립트의 기본 클래스입니다. 네트워크 ID, 소유자, 그리고 `OnNetworkReady`, `OnNetworkMessage`, `OnOwnershipTransfer`, `OnPlayerJoined`, `OnPlayerLeft` 콜백을 갖습니다.
-- `BasisNetworkShim`은 Cilbox 스크립트를 위한 같은 기능입니다. Cilbox 스크립트는 `BasisNetworkBehaviour`를 상속할 수 없습니다. 대신 `GetComponent`로 `BasisNetworkShim`을 가져와 이벤트를 구독합니다.
+- `BasisNetworkBehaviour`는 네이티브 스크립트와 `[Cilboxable]` 콘텐츠 스크립트를 지원합니다. 네트워크 ID, 소유권과 함께 `OnNetworkReady`, `OnNetworkMessage`, `OnDirectNetworkMessage`, `OnOwnershipTransfer`, `OnServerOwnershipDestroyed`, `OnPlayerJoined`, `OnPlayerLeft` 콜백을 제공합니다.
+- `BasisNetworkShim`도 계속 사용할 수 있습니다. `GetComponent<BasisNetworkShim>()` 또는 `SafeUtil.MakeNetworkable(this)`로 가져와 이벤트를 구독하세요. 기존 shim 스크립트는 이전할 필요가 없습니다.
 - `BasisSyncedObject`는 `BasisNetworkBehaviour`를 기반으로 압축되고 보간되는 상태 스트림을 제공합니다. `BasisSyncedParameters`, `BasisSyncedTransform`, `BasisSyncedRigidbody`는 그 위에 만들어진 기성 컴포넌트입니다.
 - `BasisPickupSyncNetworking`과 `BasisSeatSync`는 코드 없이 픽업과 좌석을 동기화합니다.
 
@@ -71,7 +71,7 @@ public class NetworkedCounter : BasisNetworkBehaviour
 }
 ```
 
-이런 Native 스크립트는 클라이언트 빌드에서 작동합니다. 업로드되는 콘텐츠에서는 같은 내용을 Cilbox 스크립트로 작성하세요(아래 참조).
+이 예제를 콘텐츠에 포함하려면 `using Cilbox;`와 클래스 위에 `[Cilboxable]`을 추가하세요. 기본 클래스, 메서드 호출, 오버라이드는 유지하세요. Basis가 콘텐츠 빌드 중 네이티브 어댑터를 제공합니다.
 
 이 예제가 보여주는 것:
 

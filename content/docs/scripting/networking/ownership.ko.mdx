@@ -20,6 +20,10 @@ import { Callout } from 'fumadocs-ui/components/callout';
 | `currentOwnedPlayer` | `BasisNetworkPlayer`로서의 소유자. |
 | `HasNetworkID` | 오브젝트가 네트워크 준비 상태가 될 때까지 false. 그 전에는 소유권이 의미가 없습니다. |
 
+<Callout type="warn">
+인터프리터에서 실행되는 `BasisNetworkBehaviour` 수신 객체(`this` 및 헬퍼 메서드나 배열을 통해 전달한 별칭 참조)에서 `HasNetworkID`, `IsOwnedLocallyOnServer`, `CurrentOwnerId` 같은 상속된 네트워크 상태 필드를 읽거나 쓰지 마세요. 이 필드는 네이티브 어댑터에 속하므로 에디터 스캐너와 빌드 훅이 이러한 접근을 거부합니다. 준비 상태는 `OnNetworkReady()`, ID는 `NetworkID`, 소유권은 `IsLocalOwner()` 및 소유권 메서드나 콜백을 사용하세요. 실제 네이티브 `BasisNetworkShim` 참조를 통한 기존 필드 접근은 계속 지원됩니다.
+</Callout>
+
 ## 소유권 가져오기
 
 ```csharp title="Native"

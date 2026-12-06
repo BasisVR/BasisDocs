@@ -293,5 +293,5 @@ public class Gun : MonoBehaviour
 ```
 
 <Callout type="info">
-可以继承 BasisNetworkShim 而不是 BasisNetworkBehaviour 来创建网络脚本。
+标有 `[Cilboxable]` 的 Cilbox 脚本可以继承 `BasisNetworkBehaviour`，在 Avatar 沙盒中也可以继承 `BasisNetworkAvatarBehaviour`。使用独立网络组件的脚本仍可使用 `BasisNetworkShim`。 [网络事件](/cn/docs/scripting/networking/network-events#cilbox).
 </Callout>

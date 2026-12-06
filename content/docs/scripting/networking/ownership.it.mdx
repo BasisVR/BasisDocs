@@ -20,6 +20,10 @@ Ogni oggetto di rete ha al massimo un **proprietario**. Il proprietario è il gi
 | `currentOwnedPlayer` | Il proprietario come `BasisNetworkPlayer`. |
 | `HasNetworkID` | False finché l'oggetto non è pronto per la rete. Prima di allora l'ownership non ha significato. |
 
+<Callout type="warn">
+Su un ricevitore `BasisNetworkBehaviour` interpretato (`this`, inclusi gli alias passati tramite metodi ausiliari o array), non leggere né scrivere campi di stato di rete ereditati come `HasNetworkID`, `IsOwnedLocallyOnServer` o `CurrentOwnerId`. Questi campi appartengono all'adattatore nativo; lo scanner dell'editor e l'hook di compilazione rifiutano questo accesso. Usa `OnNetworkReady()` per tenere traccia della disponibilità, `NetworkID` per l'ID, `IsLocalOwner()` per l'ownership e i metodi o le callback di ownership. L'accesso esistente ai campi tramite un vero riferimento nativo `BasisNetworkShim` resta supportato.
+</Callout>
+
 ## Prendere l'ownership
 
 ```csharp title="Native"

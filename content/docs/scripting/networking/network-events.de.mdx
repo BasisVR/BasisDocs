@@ -5,7 +5,7 @@ description: Einmalige Nachrichten zwischen Spielern senden, Empfänger, Zustell
 
 import { Callout } from 'fumadocs-ui/components/callout';
 
-Ein Netzwerk-Event ist ein Byte-Array, das von der Kopie eines Objekts bei einem Spieler an dasselbe Objekt auf den Rechnern anderer Spieler gesendet wird. Es kommt in `OnNetworkMessage` (Native) oder im Event `NetworkMessageReceived` (Cilbox) an.
+Ein Netzwerkereignis ist ein Byte-Array, das von der Kopie eines Objekts bei einem Spieler an dasselbe Objekt bei anderen Spielern gesendet wird. Native und Cilbox-Unterklassen von `BasisNetworkBehaviour` empfangen es in `OnNetworkMessage`; Shim-Skripte nutzen das Event `NetworkMessageReceived`.
 
 ## Senden
 
@@ -15,7 +15,7 @@ SendCustomNetworkEvent(byte[] buffer, DeliveryMethod method = DeliveryMethod.Unr
 
 - `recipients = null` sendet an alle außer Ihnen.
 - Übergeben Sie ein Array mit Spieler-IDs, um an bestimmte Spieler zu senden. Nehmen Sie Ihre eigene ID auf, damit die Nachricht über das Netzwerk zu Ihnen zurückkommt.
-- Das Objekt muss netzwerkbereit sein (`HasNetworkID` ist true). Ein früheres Senden protokolliert einen Fehler und bewirkt nichts. Senden Sie ab `OnNetworkReady` oder später.
+- Senden Sie erst, nachdem `OnNetworkReady()` ausgeführt wurde. Verfolgen Sie in Cilbox-Unterklassen die Bereitschaft in einem eigenen Feld, statt das geerbte `HasNetworkID` zu lesen.
 
 <Callout type="warn">
 Events werden **nicht gespeichert**. Ein Spieler, der nach dem Senden eines Events beitritt, erhält es nie. Wenn das Event dauerhaften Zustand ändert, behandeln Sie auch [Late Joiner](/de/docs/scripting/networking/late-joiners).
@@ -87,7 +87,13 @@ Große Payloads (eine Zeichnung, ein Level-Layout) können mit `BasisCompression
 
 ## Cilbox
 
-Ein Cilbox-Skript kann nicht von `BasisNetworkBehaviour` erben. Holen Sie sich stattdessen einen `BasisNetworkShim`; Cilbox fügt die Komponente hinzu, wenn Sie `GetComponent` aufrufen. Abonnieren Sie in `Start` und kündigen Sie das Abonnement in `OnDestroy`.
+Markieren Sie die Klasse mit `[Cilboxable]` und erben Sie von `BasisNetworkBehaviour`. Beim Erstellen des Inhalts erzeugt und bindet Basis einen nativen Netzwerkadapter pro Skript, leitet unterstützte Aufrufe an ihn weiter und übergibt Netzwerk-Callbacks an Ihre Überschreibungen. Erstellen Sie die `.bee` mit einem SDK mit dieser Unterstützung und laden Sie sie in einem kompatiblen Client; erstellen Sie ältere Inhalte neu, um die Adapter zu erzeugen.
+
+Unterstützt werden `NetworkID`, `IsLocalOwner()`, `TakeOwnership()`, `TakeOwnershipAsync()`, `RequestWhoIsOwnershipAsync()`, `SendCustomNetworkEvent()`, `SendCustomNetworkEventDirect()`, `SendCustomEventDelayedSeconds()` und `SendCustomEventDelayedFrames()`. Überschreiben Sie nach Bedarf `OnNetworkReady`, `OnNetworkMessage`, `OnDirectNetworkMessage`, `OnOwnershipTransfer`, `OnServerOwnershipDestroyed`, `OnPlayerJoined` und `OnPlayerLeft`.
+
+<Callout type="warn">
+Lesen oder schreiben Sie auf einem interpretierten `BasisNetworkBehaviour`-Empfänger (`this`, einschließlich über Hilfsmethoden oder Arrays weitergereichter Aliase) keine geerbten Netzwerk-Zustandsfelder wie `HasNetworkID`, `IsOwnedLocallyOnServer` oder `CurrentOwnerId`. Diese Felder gehören zum nativen Adapter; der Editor-Scanner und der Build-Hook lehnen diesen Zugriff ab. Nutzen Sie `OnNetworkReady()` für die Bereitschaft, `NetworkID` für die ID, `IsLocalOwner()` für die Ownership sowie Ownership-Methoden oder -Callbacks. Bestehende Feldzugriffe über eine echte native `BasisNetworkShim`-Referenz bleiben unterstützt.
+</Callout>
 
 ```csharp title="NetworkedCounter.cs (Cilbox)"
 using System;
@@ -96,55 +102,48 @@ using Basis.Network.Core;
 using Basis.Scripts.Networking.NetworkedAvatar;
 using Cilbox;
 using TMPro;
-using UnityEngine;
 
 [Cilboxable]
-public class NetworkedCounter : MonoBehaviour
+public class NetworkedCounter : BasisNetworkBehaviour
 {
     public TextMeshPro label;
-    BasisNetworkShim net;
     int count;
+    bool networkReady;
 
-    void Start()
+    public override void OnNetworkReady()
     {
-        net = GetComponent<BasisNetworkShim>();
-        net.NetworkMessageReceived += OnMessage;
-        net.PlayerJoined += OnPlayerJoined;
-    }
-
-    void OnDestroy()
-    {
-        if (net == null) return;
-        net.NetworkMessageReceived -= OnMessage;
-        net.PlayerJoined -= OnPlayerJoined;
+        networkReady = true;
     }
 
     public void Increment()
     {
-        net.TakeOwnership();
+        if (!networkReady) return;
+        TakeOwnership();
         count++;
         Show();
-        net.SendCustomNetworkEvent(BitConverter.GetBytes(count), DeliveryMethod.ReliableOrdered);
+        SendCustomNetworkEvent(BitConverter.GetBytes(count), DeliveryMethod.ReliableOrdered);
     }
 
-    void OnMessage(ushort sender, byte[] buffer, DeliveryMethod method)
+    public override void OnNetworkMessage(ushort sender, byte[] buffer, DeliveryMethod method)
     {
         if (buffer == null || buffer.Length < 4) return;
         count = BitConverter.ToInt32(buffer, 0);
         Show();
     }
 
-    void OnPlayerJoined(BasisNetworkPlayer player)
+    public override void OnPlayerJoined(BasisNetworkPlayer player)
     {
-        if (net.HasNetworkID && net.IsOwnedLocallyOnServer)
+        if (networkReady && IsLocalOwner())
         {
-            net.SendCustomNetworkEvent(BitConverter.GetBytes(count), DeliveryMethod.ReliableOrdered, new[] { player.playerId });
+            SendCustomNetworkEvent(BitConverter.GetBytes(count), DeliveryMethod.ReliableOrdered, new[] { player.playerId });
         }
     }
 
     void Show() => label.text = count.ToString();
 }
 ```
+
+`BasisNetworkShim` bleibt eine unterstützte Alternative: Holen Sie ihn mit `GetComponent<BasisNetworkShim>()` oder `SafeUtil.MakeNetworkable(this)` und abonnieren Sie seine Events. Bestehende Shim-Skripte müssen nicht umgestellt werden.
 
 Die Events von `BasisNetworkShim` entsprechen den Overrides von `BasisNetworkBehaviour`:
 

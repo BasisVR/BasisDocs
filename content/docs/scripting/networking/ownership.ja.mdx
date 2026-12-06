@@ -20,6 +20,10 @@ import { Callout } from 'fumadocs-ui/components/callout';
 | `currentOwnedPlayer` | `BasisNetworkPlayer`としてのオーナー。 |
 | `HasNetworkID` | オブジェクトがネットワーク準備完了になるまでfalse。それまではオーナーシップに意味はありません。 |
 
+<Callout type="warn">
+インタープリターで実行される`BasisNetworkBehaviour`の受信側（`this`、およびヘルパーメソッドや配列を介した別名参照）から、`HasNetworkID`、`IsOwnedLocallyOnServer`、`CurrentOwnerId`などの継承したネットワーク状態フィールドを読み書きしないでください。これらはネイティブアダプターのフィールドであり、エディターのスキャナーとビルドフックがこのアクセスを拒否します。準備状態は`OnNetworkReady()`、IDは`NetworkID`、所有権は`IsLocalOwner()`や所有権メソッド、コールバックで扱ってください。実際のネイティブ`BasisNetworkShim`参照を介した既存のフィールドアクセスは引き続きサポートされます。
+</Callout>
+
 ## オーナーシップの取得
 
 ```csharp title="Native"

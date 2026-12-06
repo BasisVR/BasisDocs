@@ -90,5 +90,5 @@ public class SyncedToggle : MonoBehaviour
 - 加入的玩家只會從擁有者那裡收到目前的數值。由於訊息就是完整的狀態，同一個 `OnMessage` 能同時處理即時變更與追上進度。
 
 <Callout type="info">
-Native 版本：繼承 `BasisNetworkBehaviour`，將 shim 事件替換為 `OnNetworkMessage` 和 `OnPlayerJoined` 覆寫，並直接呼叫 `TakeOwnership()` 和 `SendCustomNetworkEvent`。
+原生和 Cilbox 腳本都可以使用 `BasisNetworkBehaviour` 並覆寫回呼。對於 Cilbox，請保留 `[Cilboxable]`，透過 `OnNetworkReady` 追蹤就緒狀態，並將繼承狀態欄位的讀取替換為支援的方法。請參閱 [網路事件](/tw/docs/scripting/networking/network-events#cilbox).
 </Callout>

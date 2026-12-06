@@ -11,7 +11,11 @@ Cilbox 在沙盒中解释执行您脚本的编译代码。大多数 C# 都能正
 
 - 没有 `LateUpdate`、`OnGUI`、`OnAnimatorIK`、`OnParticleCollision` 或协程。请使用 `Update` 和[延迟事件](/cn/docs/scripting/common-usages#timers-and-delayed-events)。
 - 第一次 `OnEnable` 会被丢弃。请在 `Start` 中初始化，在 `OnDestroy` 中清理。
-- 不要派生自 `BasisNetworkBehaviour`。替换您脚本的代理并不是它的子类。请使用 `BasisNetworkShim`（参见[网络事件](/cn/docs/scripting/networking/network-events#cilbox)）。
+- 标有 `[Cilboxable]` 的 Cilbox 脚本可以继承 `BasisNetworkBehaviour`，在 Avatar 沙盒中也可以继承 `BasisNetworkAvatarBehaviour`。使用独立网络组件的脚本仍可使用 `BasisNetworkShim`。 [网络事件](/cn/docs/scripting/networking/network-events#cilbox).
+
+<Callout type="warn">
+不要在解释执行的 `BasisNetworkBehaviour` 接收对象上（`this`，包括通过辅助方法或数组传递的别名引用）读写继承的网络状态字段，例如 `HasNetworkID`、`IsOwnedLocallyOnServer` 或 `CurrentOwnerId`。这些字段属于原生适配器，编辑器扫描器和构建钩子会拒绝此类访问。请用 `OnNetworkReady()` 跟踪就绪状态，用 `NetworkID` 获取 ID，用 `IsLocalOwner()` 检查所有权，并使用所有权方法或回调。通过真实的原生 `BasisNetworkShim` 引用访问字段的现有方式仍受支持。
+</Callout>
 
 ## 结构体共享同一个值
 

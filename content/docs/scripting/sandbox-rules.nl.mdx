@@ -11,7 +11,11 @@ Cilbox interpreteert de gecompileerde code van je script binnen een sandbox. De 
 
 - Geen `LateUpdate`, `OnGUI`, `OnAnimatorIK`, `OnParticleCollision` of coroutines. Gebruik `Update` en [vertraagde events](/nl/docs/scripting/common-usages#timers-and-delayed-events).
 - De eerste `OnEnable` wordt overgeslagen. Zet dingen op in `Start` en ruim op in `OnDestroy`.
-- Leid niet af van `BasisNetworkBehaviour`. De proxy die je script vervangt, is er geen. Gebruik `BasisNetworkShim` (zie [Netwerkevents](/nl/docs/scripting/networking/network-events#cilbox)).
+- Cilbox-scripts met `[Cilboxable]` kunnen afleiden van `BasisNetworkBehaviour`, of van `BasisNetworkAvatarBehaviour` in de Avatar-sandbox. `BasisNetworkShim` blijft ondersteund voor scripts met een aparte netwerkcomponent. [Netwerkevents](/nl/docs/scripting/networking/network-events#cilbox).
+
+<Callout type="warn">
+Lees of schrijf op een geïnterpreteerde `BasisNetworkBehaviour`-ontvanger (`this`, inclusief aliassen die via hulpmethoden of arrays worden doorgegeven) geen overgeërfde netwerkstatusvelden zoals `HasNetworkID`, `IsOwnedLocallyOnServer` of `CurrentOwnerId`. Deze velden horen bij de native adapter; de editorscanner en build-hook weigeren deze toegang. Gebruik `OnNetworkReady()` om gereedheid bij te houden, `NetworkID` voor de ID, `IsLocalOwner()` voor eigenaarschap en de eigenaarschapsmethoden of -callbacks. Bestaande veldtoegang via een echte native `BasisNetworkShim`-referentie blijft ondersteund.
+</Callout>
 
 ## Structs delen hun waarde
 

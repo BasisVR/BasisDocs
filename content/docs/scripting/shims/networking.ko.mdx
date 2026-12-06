@@ -5,7 +5,7 @@ description: BasisNetworkShim, BasisNetworkTimeShim, BasisSharedRandomShim, Basi
 
 ## BasisNetworkShim
 
-Cilbox에서 네트워크 이벤트를 보내고 소유권을 추적하는 방법입니다. 전체 가이드: [네트워킹](/ko/docs/scripting/networking).
+`BasisNetworkShim`도 계속 사용할 수 있습니다. `GetComponent<BasisNetworkShim>()` 또는 `SafeUtil.MakeNetworkable(this)`로 가져와 이벤트를 구독하세요. 기존 shim 스크립트는 이전할 필요가 없습니다. [네트워크 이벤트](/ko/docs/scripting/networking/network-events#cilbox).
 
 ```csharp
 using Basis;

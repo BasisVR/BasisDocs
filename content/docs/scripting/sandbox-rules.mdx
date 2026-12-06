@@ -11,7 +11,11 @@ Cilbox interprets your script's compiled code inside a sandbox. Most C# works, b
 
 - No `LateUpdate`, `OnGUI`, `OnAnimatorIK`, `OnParticleCollision` or coroutines. Use `Update` and [delayed events](/en/docs/scripting/common-usages#timers-and-delayed-events).
 - The first `OnEnable` is dropped. Set up in `Start`, tear down in `OnDestroy`.
-- Do not derive from `BasisNetworkBehaviour`. The proxy that replaces your script is not one. Use `BasisNetworkShim` (see [Network Events](/en/docs/scripting/networking/network-events#cilbox)).
+- Cilbox scripts marked `[Cilboxable]` can inherit `BasisNetworkBehaviour`, or `BasisNetworkAvatarBehaviour` in the avatar sandbox. `BasisNetworkShim` remains supported for scripts that use a separate networking component. [Network Events](/en/docs/scripting/networking/network-events#cilbox).
+
+<Callout type="warn">
+On an interpreted `BasisNetworkBehaviour` receiver (`this`, including aliases passed through helpers or arrays), do not read or write inherited network state fields such as `HasNetworkID`, `IsOwnedLocallyOnServer` or `CurrentOwnerId`. These fields belong to the native adapter, and the editor scanner and build hook reject this access. Use `OnNetworkReady()` to track readiness, `NetworkID` for the ID, `IsLocalOwner()` for ownership, and ownership methods or callbacks. Existing field access through a real native `BasisNetworkShim` reference remains supported.
+</Callout>
 
 ## Structs share their value
 
