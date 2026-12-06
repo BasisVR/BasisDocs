@@ -24,8 +24,8 @@ import { Callout } from 'fumadocs-ui/components/callout';
 
 ## 構成要素
 
-- `BasisNetworkBehaviour` 是編譯進客戶端的網路腳本的基底類別。它擁有網路 ID、擁有者，以及 `OnNetworkReady`、`OnNetworkMessage`、`OnOwnershipTransfer`、`OnPlayerJoined` 和 `OnPlayerLeft` 回呼。
-- `BasisNetworkShim` 是 Cilbox 腳本的對應版本。Cilbox 腳本無法繼承 `BasisNetworkBehaviour`，而是透過 `GetComponent` 取得 `BasisNetworkShim` 並訂閱其事件。
+- `BasisNetworkBehaviour` 支援原生腳本和標有 `[Cilboxable]` 的內容腳本。它提供網路 ID、擁有權，以及 `OnNetworkReady`、`OnNetworkMessage`、`OnDirectNetworkMessage`、`OnOwnershipTransfer`、`OnServerOwnershipDestroyed`、`OnPlayerJoined` 和 `OnPlayerLeft` 回呼。
+- `BasisNetworkShim` 仍是受支援的替代方案：透過 `GetComponent<BasisNetworkShim>()` 或 `SafeUtil.MakeNetworkable(this)` 取得它並訂閱事件。既有使用 shim 的腳本無需遷移。
 - `BasisSyncedObject` 建立在 `BasisNetworkBehaviour` 之上，提供精簡且經插值的狀態串流。`BasisSyncedParameters`、`BasisSyncedTransform` 和 `BasisSyncedRigidbody` 是以它為基礎的現成元件。
 - `BasisPickupSyncNetworking` 和 `BasisSeatSync` 不需程式碼即可同步拾取物和座位。
 
@@ -71,7 +71,7 @@ public class NetworkedCounter : BasisNetworkBehaviour
 }
 ```
 
-像這樣的 Native 腳本可在客戶端建置中運作。在上傳的內容中，請將同樣的功能寫成 Cilbox 腳本（見下文）。
+要將此範例隨內容發佈，請加入 `using Cilbox;` 並在類別上方加入 `[Cilboxable]`。保留基底類別、方法呼叫和覆寫方法；Basis 會在建置內容時提供原生配接器。
 
 它展示了：
 

@@ -25,7 +25,7 @@ Cilbox 腳本是標記為 `[Cilboxable]` 的 `MonoBehaviour`，它會**包含在
 - 可在任何載入該內容的 Basis 客戶端上運作。不需要建置客戶端。
 - 沙盒化。只能呼叫白名單中的類型和方法，這樣內容就無法傷害玩家的電腦。
 - 比 Native 慢，因為程式碼是直譯執行的。
-- 使用 shim 取代基底類別，例如使用 `BasisNetworkShim`，而不是繼承 `BasisNetworkBehaviour`。
+- 標有 `[Cilboxable]` 的 Cilbox 腳本可以繼承 `BasisNetworkBehaviour`，在 Avatar 沙盒中也可以繼承 `BasisNetworkAvatarBehaviour`。使用獨立網路元件的腳本仍可使用 `BasisNetworkShim`。
 
 當您**製作使用者內容**時，請使用 Cilbox：也就是其他人會載入的世界、道具和虛擬形象。
 
@@ -38,7 +38,7 @@ Cilbox 腳本是標記為 `[Cilboxable]` 的 `MonoBehaviour`，它會**包含在
 | 標記 | 無 | `[Cilboxable]` |
 | API | 全部 | 依各沙盒的白名單 |
 | 速度 | 原生 | 直譯執行，慢很多 |
-| 網路 | 繼承 `BasisNetworkBehaviour` | 使用 `BasisNetworkShim` |
+| 網路 | 繼承 `BasisNetworkBehaviour` | 繼承 `BasisNetworkBehaviour` 或使用 `BasisNetworkShim` |
 | 誰擁有它 | 使用您建置版本的玩家 | 任何載入該內容的人 |
 
 ## 同一個腳本的兩種寫法
@@ -51,6 +51,7 @@ public class Door : BasisNetworkBehaviour
 {
     public override void OnNetworkMessage(ushort sender, byte[] buffer, DeliveryMethod method)
     {
+        if (buffer == null || buffer.Length == 0) return;
         gameObject.SetActive(buffer[0] != 0);
     }
 }
@@ -60,21 +61,13 @@ public class Door : BasisNetworkBehaviour
 using Basis;
 using Basis.Network.Core;
 using Cilbox;
-using UnityEngine;
 
 [Cilboxable]
-public class Door : MonoBehaviour
+public class Door : BasisNetworkBehaviour
 {
-    BasisNetworkShim net;
-
-    void Start()
+    public override void OnNetworkMessage(ushort sender, byte[] buffer, DeliveryMethod method)
     {
-        net = GetComponent<BasisNetworkShim>();
-        net.NetworkMessageReceived += OnMessage;
-    }
-
-    void OnMessage(ushort sender, byte[] buffer, DeliveryMethod method)
-    {
+        if (buffer == null || buffer.Length == 0) return;
         gameObject.SetActive(buffer[0] != 0);
     }
 }

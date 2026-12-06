@@ -20,6 +20,10 @@ import { Callout } from 'fumadocs-ui/components/callout';
 | `currentOwnedPlayer` | 以 `BasisNetworkPlayer` 表示的擁有者。 |
 | `HasNetworkID` | 在物件網路就緒之前為 false。在那之前擁有權沒有意義。 |
 
+<Callout type="warn">
+不要在直譯執行的 `BasisNetworkBehaviour` 接收物件上（`this`，包括透過輔助方法或陣列傳遞的別名參照）讀寫繼承的網路狀態欄位，例如 `HasNetworkID`、`IsOwnedLocallyOnServer` 或 `CurrentOwnerId`。這些欄位屬於原生配接器，編輯器掃描器和建置掛鉤會拒絕此類存取。請用 `OnNetworkReady()` 追蹤就緒狀態，用 `NetworkID` 取得 ID，用 `IsLocalOwner()` 檢查擁有權，並使用擁有權方法或回呼。透過真正的原生 `BasisNetworkShim` 參照存取欄位的既有方式仍受支援。
+</Callout>
+
 ## 取得擁有權
 
 ```csharp title="Native"

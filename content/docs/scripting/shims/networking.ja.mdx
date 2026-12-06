@@ -5,7 +5,7 @@ description: BasisNetworkShim、BasisNetworkTimeShim、BasisSharedRandomShim、B
 
 ## BasisNetworkShim
 
-Cilboxでネットワークイベントを送信し、オーナーシップを追跡する方法です。詳しいガイド: [ネットワーク](/ja/docs/scripting/networking)。
+`BasisNetworkShim`も引き続き利用できます。`GetComponent<BasisNetworkShim>()`または`SafeUtil.MakeNetworkable(this)`で取得し、イベントを購読してください。既存のシムを使うスクリプトを移行する必要はありません。 [ネットワークイベント](/ja/docs/scripting/networking/network-events#cilbox).
 
 ```csharp
 using Basis;

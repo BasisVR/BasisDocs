@@ -293,5 +293,5 @@ public class Gun : MonoBehaviour
 ```
 
 <Callout type="info">
-Вместо BasisNetworkBehaviour можно наследовать BasisNetworkShim для создания сетевых скриптов.
+Скрипты Cilbox с атрибутом `[Cilboxable]` могут наследоваться от `BasisNetworkBehaviour`, а в песочнице Avatar — и от `BasisNetworkAvatarBehaviour`. `BasisNetworkShim` по-прежнему поддерживается для скриптов с отдельным сетевым компонентом. [Сетевые события](/ru/docs/scripting/networking/network-events#cilbox).
 </Callout>

@@ -24,8 +24,8 @@ import { Callout } from 'fumadocs-ui/components/callout';
 
 ## Строительные блоки
 
-- `BasisNetworkBehaviour` это базовый класс для сетевых скриптов, скомпилированных в клиент. Он получает сетевой ID, владельца и обратные вызовы `OnNetworkReady`, `OnNetworkMessage`, `OnOwnershipTransfer`, `OnPlayerJoined` и `OnPlayerLeft`.
-- `BasisNetworkShim` то же самое для скриптов Cilbox. Скрипт Cilbox не может наследоваться от `BasisNetworkBehaviour`; вместо этого он получает `BasisNetworkShim` через `GetComponent` и подписывается на его события.
+- `BasisNetworkBehaviour` поддерживает нативные скрипты и скрипты контента с атрибутом `[Cilboxable]`. Он предоставляет сетевой ID, владение и обратные вызовы `OnNetworkReady`, `OnNetworkMessage`, `OnDirectNetworkMessage`, `OnOwnershipTransfer`, `OnServerOwnershipDestroyed`, `OnPlayerJoined` и `OnPlayerLeft`.
+- `BasisNetworkShim` остаётся поддерживаемой альтернативой: получите его через `GetComponent<BasisNetworkShim>()` или `SafeUtil.MakeNetworkable(this)` и подпишитесь на события. Существующие скрипты с шимом не требуют переноса.
 - `BasisSyncedObject` построен на `BasisNetworkBehaviour` и добавляет компактный интерполируемый поток состояния. `BasisSyncedParameters`, `BasisSyncedTransform` и `BasisSyncedRigidbody` это готовые компоненты поверх него.
 - `BasisPickupSyncNetworking` и `BasisSeatSync` синхронизируют подбираемые предметы и сиденья без кода.
 
@@ -71,7 +71,7 @@ public class NetworkedCounter : BasisNetworkBehaviour
 }
 ```
 
-Нативные скрипты вроде этого работают в сборках клиента. В загружаемом контенте напишите то же самое как скрипт Cilbox (ниже).
+Чтобы включить этот пример в контент, добавьте `using Cilbox;` и `[Cilboxable]` над классом. Сохраните базовый класс, вызовы методов и переопределения; Basis предоставит нативный адаптер при сборке контента.
 
 Что здесь показано:
 

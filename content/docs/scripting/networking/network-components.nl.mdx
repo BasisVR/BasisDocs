@@ -30,8 +30,8 @@ De inspector toont in play mode de live synchronisatiestatus (eigenaar, bufferdi
 
 ## Cilbox
 
-Cilbox-scripts kunnen niet afleiden van de synchronisatiecomponenten, maar ze kunnen ernaast staan: laat **Basis Synced Transform** het object bewegen en gebruik een `BasisNetworkShim` voor al het andere.
+Cilbox-scripts kunnen afleiden van `BasisNetworkBehaviour` voor eigen berichten en callbacks, of `BasisNetworkShim` gebruiken naast kant-en-klare synchronisatiecomponenten. Dit maakt afleiden van `BasisSyncedObject` of de synchronisatiecomponenten niet mogelijk; laat **Basis Synced Transform** het object bewegen.
 
 ## Avatars
 
-Avatars staan `BasisSyncedTransform`, `BasisPickupSyncNetworking` en `BasisNetworkShim` toe. Zie [Avatar-scripting](/nl/docs/scripting/avatar-scripting).
+Avatars staan `BasisSyncedTransform`, `BasisPickupSyncNetworking` en `BasisNetworkShim` toe. Cilbox-netwerkadapters worden tijdens het bouwen automatisch toegevoegd; zie [Avatar-scripting](/nl/docs/scripting/avatar-scripting).

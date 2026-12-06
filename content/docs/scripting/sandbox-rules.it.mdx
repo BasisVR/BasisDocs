@@ -11,7 +11,11 @@ Cilbox interpreta il codice compilato del tuo script all'interno di una sandbox.
 
 - Niente `LateUpdate`, `OnGUI`, `OnAnimatorIK`, `OnParticleCollision` o coroutine. Usa `Update` e gli [eventi ritardati](/it/docs/scripting/common-usages#timers-and-delayed-events).
 - Il primo `OnEnable` viene ignorato. Esegui l'inizializzazione in `Start` e la pulizia in `OnDestroy`.
-- Non derivare da `BasisNetworkBehaviour`. Il proxy che sostituisce il tuo script non lo è. Usa `BasisNetworkShim` (vedi [Eventi di rete](/it/docs/scripting/networking/network-events#cilbox)).
+- Gli script Cilbox contrassegnati con `[Cilboxable]` possono derivare da `BasisNetworkBehaviour`, oppure da `BasisNetworkAvatarBehaviour` nella sandbox Avatar. `BasisNetworkShim` resta supportato per gli script con un componente di rete separato. [Eventi di rete](/it/docs/scripting/networking/network-events#cilbox).
+
+<Callout type="warn">
+Su un ricevitore `BasisNetworkBehaviour` interpretato (`this`, inclusi gli alias passati tramite metodi ausiliari o array), non leggere né scrivere campi di stato di rete ereditati come `HasNetworkID`, `IsOwnedLocallyOnServer` o `CurrentOwnerId`. Questi campi appartengono all'adattatore nativo; lo scanner dell'editor e l'hook di compilazione rifiutano questo accesso. Usa `OnNetworkReady()` per tenere traccia della disponibilità, `NetworkID` per l'ID, `IsLocalOwner()` per l'ownership e i metodi o le callback di ownership. L'accesso esistente ai campi tramite un vero riferimento nativo `BasisNetworkShim` resta supportato.
+</Callout>
 
 ## Le struct condividono il loro valore
 

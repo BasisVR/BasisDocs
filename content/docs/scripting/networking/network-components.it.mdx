@@ -30,8 +30,8 @@ In play mode l'inspector mostra lo stato di sincronizzazione in tempo reale (pro
 
 ## Cilbox
 
-Gli script Cilbox non possono derivare dai componenti di sincronizzazione, ma possono stare accanto a essi: lascia che **Basis Synced Transform** muova l'oggetto e usa un `BasisNetworkShim` per tutto il resto.
+Gli script Cilbox possono derivare da `BasisNetworkBehaviour` per messaggi e callback personalizzati, oppure usare `BasisNetworkShim` accanto ai componenti di sincronizzazione pronti all'uso. Questo non consente di derivare da `BasisSyncedObject` o dai componenti di sincronizzazione; lascia che **Basis Synced Transform** muova l'oggetto.
 
 ## Avatar
 
-Gli avatar consentono `BasisSyncedTransform`, `BasisPickupSyncNetworking` e `BasisNetworkShim`. Vedi [Scripting degli avatar](/it/docs/scripting/avatar-scripting).
+Gli avatar consentono `BasisSyncedTransform`, `BasisPickupSyncNetworking` e `BasisNetworkShim`. Gli adattatori di rete Cilbox vengono aggiunti automaticamente durante la compilazione; vedi [Scripting degli avatar](/it/docs/scripting/avatar-scripting).

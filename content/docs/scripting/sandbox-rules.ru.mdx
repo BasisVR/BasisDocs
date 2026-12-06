@@ -11,7 +11,11 @@ Cilbox интерпретирует скомпилированный код ва
 
 - Нет `LateUpdate`, `OnGUI`, `OnAnimatorIK`, `OnParticleCollision` и корутин. Используйте `Update` и [отложенные события](/ru/docs/scripting/common-usages#timers-and-delayed-events).
 - Первый `OnEnable` теряется. Выполняйте настройку в `Start`, а очистку в `OnDestroy`.
-- Не наследуйтесь от `BasisNetworkBehaviour`. Прокси, заменяющий ваш скрипт, им не является. Используйте `BasisNetworkShim` (см. [Сетевые события](/ru/docs/scripting/networking/network-events#cilbox)).
+- Скрипты Cilbox с атрибутом `[Cilboxable]` могут наследоваться от `BasisNetworkBehaviour`, а в песочнице Avatar — и от `BasisNetworkAvatarBehaviour`. `BasisNetworkShim` по-прежнему поддерживается для скриптов с отдельным сетевым компонентом. [Сетевые события](/ru/docs/scripting/networking/network-events#cilbox).
+
+<Callout type="warn">
+На интерпретируемом получателе `BasisNetworkBehaviour` (`this`, включая ссылки, переданные через вспомогательные методы или массивы) нельзя читать или записывать унаследованные поля сетевого состояния, например `HasNetworkID`, `IsOwnedLocallyOnServer` или `CurrentOwnerId`. Эти поля принадлежат нативному адаптеру; сканер редактора и обработчик сборки отклоняют такой доступ. Отслеживайте готовность через `OnNetworkReady()`, используйте `NetworkID` для ID, `IsLocalOwner()` для проверки владения, а также методы и обратные вызовы владения. Существующий доступ к полям через настоящую нативную ссылку `BasisNetworkShim` по-прежнему поддерживается.
+</Callout>
 
 ## Структуры делят одно значение
 

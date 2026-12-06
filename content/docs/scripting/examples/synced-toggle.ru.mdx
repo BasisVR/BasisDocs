@@ -90,5 +90,5 @@ public class SyncedToggle : MonoBehaviour
 - Подключающийся игрок получает текущее значение только от владельца. Поскольку сообщение содержит всё состояние, один и тот же `OnMessage` обрабатывает и живые изменения, и наверстывание.
 
 <Callout type="info">
-Нативная версия: наследуйтесь от `BasisNetworkBehaviour`, замените события шима переопределениями `OnNetworkMessage` и `OnPlayerJoined` и вызывайте `TakeOwnership()` и `SendCustomNetworkEvent` напрямую.
+Можно также использовать `BasisNetworkBehaviour` с переопределениями в нативных и Cilbox-скриптах. Для Cilbox сохраните `[Cilboxable]`, отслеживайте готовность через `OnNetworkReady` и замените чтение унаследованных полей состояния поддерживаемыми методами. См. [Сетевые события](/ru/docs/scripting/networking/network-events#cilbox).
 </Callout>

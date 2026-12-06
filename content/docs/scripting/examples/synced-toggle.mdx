@@ -90,5 +90,5 @@ public class SyncedToggle : MonoBehaviour
 - A joining player gets the current value from the owner only. Because the message is the whole state, the same `OnMessage` handles both live changes and catch up.
 
 <Callout type="info">
-Native version: derive from `BasisNetworkBehaviour`, replace the shim events with `OnNetworkMessage` and `OnPlayerJoined` overrides, and call `TakeOwnership()` and `SendCustomNetworkEvent` directly.
+You can also use `BasisNetworkBehaviour` with overrides in both native and Cilbox scripts. For Cilbox, keep `[Cilboxable]`, track readiness with `OnNetworkReady`, and replace inherited state-field reads with supported methods. See [Network Events](/en/docs/scripting/networking/network-events#cilbox).
 </Callout>

@@ -60,8 +60,58 @@ void Update()
 
 ## 同步虛擬形象狀態
 
-- 自訂數值：取得 `BasisNetworkShim`，從穿戴者傳送[網路事件](/tw/docs/scripting/networking/network-events#cilbox)，然後在每個客戶端上套用。
+- 自訂數值：使用下列任一網路基底類別，或保留既有的 `BasisNetworkShim`。由穿戴者傳送，並在每個客戶端套用收到的狀態。
 - 移動部件：虛擬形象上允許使用 `BasisSyncedTransform`。
+
+## 網路子類別 [#networking-subclasses]
+
+要使用虛擬形象專用的網路功能，請繼承 `Basis.Scripts.Networking.Behaviour` 中的 `BasisNetworkAvatarBehaviour`，並為類別加上 `[Cilboxable]`。使用 `NetworkMessageSend` / `OnNetworkMessageReceived`、`NetworkMessageSendDirect` / `OnDirectNetworkMessageReceived`、`OnNetworkReady(bool isLocallyOwned)`、`OnNetworkTerminated(bool wasLocallyOwned)`，以及 `ServerReductionSystemMessageSend` / `OnNetworkMessageServerReductionSystem(byte[] buffer)`。
+
+```csharp title="AvatarSignal.cs (Cilbox, avatar)"
+using Basis.Network.Core;
+using Basis.Scripts.Networking.Behaviour;
+using Cilbox;
+using UnityEngine;
+
+[Cilboxable]
+public class AvatarSignal : BasisNetworkAvatarBehaviour
+{
+    public GameObject effect;
+    bool ready;
+    bool locallyOwned;
+
+    public override void OnNetworkReady(bool isLocallyOwned)
+    {
+        ready = true;
+        locallyOwned = isLocallyOwned;
+    }
+
+    public override void OnNetworkTerminated(bool wasLocallyOwned)
+    {
+        ready = false;
+        locallyOwned = false;
+    }
+
+    public void SetEffect(bool enabled)
+    {
+        if (!ready || !locallyOwned) return;
+        effect.SetActive(enabled);
+        NetworkMessageSend(new[] { enabled ? (byte)1 : (byte)0 }, DeliveryMethod.ReliableOrdered, null);
+    }
+
+    public override void OnNetworkMessageReceived(ushort sender, byte[] buffer, DeliveryMethod method)
+    {
+        if (buffer == null || buffer.Length == 0) return;
+        effect.SetActive(buffer[0] != 0);
+    }
+}
+```
+
+標有 `[Cilboxable]` 的 `BasisNetworkBehaviour` 也能在虛擬形象上執行。Basis 會自動繫結虛擬形象配接器，將 `SendCustomNetworkEvent` 和 `SendCustomNetworkEventDirect` 經由虛擬形象傳輸通道路由到 `OnNetworkMessage` 和 `OnDirectNetworkMessage`。即使多個腳本位於同一個 GameObject 上，每個腳本執行個體也有獨立的 `MessageIndex`；在此模式下，`NetworkID` 傳回該索引。
+
+<Callout type="info">
+在虛擬形象上使用通用 API 時，`IsLocalOwner()` 表示該虛擬形象屬於本機玩家。`TakeOwnership()` 無法轉移虛擬形象；`TakeOwnershipAsync()` 只會對穿戴者成功，`RequestWhoIsOwnershipAsync()` 則回報連結的玩家。此模式下不會觸發物件擁有權回呼（`OnOwnershipTransfer` 和 `OnServerOwnershipDestroyed`）。僅從穿戴者的客戶端傳送由其控制的狀態，再在每個客戶端套用收到的狀態。
+</Callout>
 
 ## 虛擬形象上的設定分頁
 

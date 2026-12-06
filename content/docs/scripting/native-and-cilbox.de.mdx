@@ -25,7 +25,7 @@ Ein Cilbox-Skript ist ein mit `[Cilboxable]` markiertes `MonoBehaviour`, das **i
 - Funktioniert auf jedem Basis-Client, der den Inhalt lädt. Kein Client-Build nötig.
 - Läuft in einer Sandbox. Nur freigegebene Typen und Methoden können aufgerufen werden. Das hält Inhalte davon ab, dem Rechner des Spielers zu schaden.
 - Langsamer als nativ, weil der Code interpretiert wird.
-- Verwendet Shims statt Basisklassen, zum Beispiel `BasisNetworkShim` statt von `BasisNetworkBehaviour` zu erben.
+- Mit `[Cilboxable]` markierte Cilbox-Skripte können von `BasisNetworkBehaviour` oder in der Avatar-Sandbox von `BasisNetworkAvatarBehaviour` erben. `BasisNetworkShim` bleibt für Skripte mit einer separaten Netzwerkkomponente unterstützt.
 
 Verwenden Sie Cilbox, wenn Sie **Benutzerinhalte erstellen**: Welten, Props und Avatare, die andere Leute laden.
 
@@ -38,7 +38,7 @@ Verwenden Sie Cilbox, wenn Sie **Benutzerinhalte erstellen**: Welten, Props und 
 | Markiert mit | Nichts | `[Cilboxable]` |
 | API | Alles | Freigegeben pro Sandbox |
 | Geschwindigkeit | Nativ | Interpretiert, deutlich langsamer |
-| Netzwerk | Von `BasisNetworkBehaviour` erben | `BasisNetworkShim` verwenden |
+| Netzwerk | Von `BasisNetworkBehaviour` erben | Von `BasisNetworkBehaviour` erben oder `BasisNetworkShim` verwenden |
 | Wer hat es | Spieler mit Ihrem Build | Jeder, der den Inhalt lädt |
 
 ## Dasselbe Skript auf beide Arten
@@ -51,6 +51,7 @@ public class Door : BasisNetworkBehaviour
 {
     public override void OnNetworkMessage(ushort sender, byte[] buffer, DeliveryMethod method)
     {
+        if (buffer == null || buffer.Length == 0) return;
         gameObject.SetActive(buffer[0] != 0);
     }
 }
@@ -60,21 +61,13 @@ public class Door : BasisNetworkBehaviour
 using Basis;
 using Basis.Network.Core;
 using Cilbox;
-using UnityEngine;
 
 [Cilboxable]
-public class Door : MonoBehaviour
+public class Door : BasisNetworkBehaviour
 {
-    BasisNetworkShim net;
-
-    void Start()
+    public override void OnNetworkMessage(ushort sender, byte[] buffer, DeliveryMethod method)
     {
-        net = GetComponent<BasisNetworkShim>();
-        net.NetworkMessageReceived += OnMessage;
-    }
-
-    void OnMessage(ushort sender, byte[] buffer, DeliveryMethod method)
-    {
+        if (buffer == null || buffer.Length == 0) return;
         gameObject.SetActive(buffer[0] != 0);
     }
 }

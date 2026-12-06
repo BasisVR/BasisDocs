@@ -20,6 +20,10 @@ De server bepaalt het eigenaarschap en twee spelers kunnen nooit allebei eigenaa
 | `currentOwnedPlayer` | De eigenaar als `BasisNetworkPlayer`. |
 | `HasNetworkID` | False totdat het object netwerkklaar is. Eigenaarschap heeft daarvoor geen betekenis. |
 
+<Callout type="warn">
+Lees of schrijf op een geïnterpreteerde `BasisNetworkBehaviour`-ontvanger (`this`, inclusief aliassen die via hulpmethoden of arrays worden doorgegeven) geen overgeërfde netwerkstatusvelden zoals `HasNetworkID`, `IsOwnedLocallyOnServer` of `CurrentOwnerId`. Deze velden horen bij de native adapter; de editorscanner en build-hook weigeren deze toegang. Gebruik `OnNetworkReady()` om gereedheid bij te houden, `NetworkID` voor de ID, `IsLocalOwner()` voor eigenaarschap en de eigenaarschapsmethoden of -callbacks. Bestaande veldtoegang via een echte native `BasisNetworkShim`-referentie blijft ondersteund.
+</Callout>
+
 ## Eigenaarschap nemen
 
 ```csharp title="Native"

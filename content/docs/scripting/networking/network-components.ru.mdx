@@ -30,8 +30,8 @@ import { Callout } from 'fumadocs-ui/components/callout';
 
 ## Cilbox
 
-Скрипты Cilbox не могут наследоваться от компонентов синхронизации, но могут находиться рядом с ними: пусть **Basis Synced Transform** двигает объект, а для всего остального используйте `BasisNetworkShim`.
+Скрипты Cilbox могут наследоваться от `BasisNetworkBehaviour` для собственных сообщений и обратных вызовов или использовать `BasisNetworkShim` рядом с готовыми компонентами синхронизации. Это не разрешает наследование от `BasisSyncedObject` или компонентов синхронизации; перемещение объекта поручите **Basis Synced Transform**.
 
 ## Аватары
 
-Аватары допускают `BasisSyncedTransform`, `BasisPickupSyncNetworking` и `BasisNetworkShim`. Смотрите [Скрипты на аватарах](/ru/docs/scripting/avatar-scripting).
+На аватарах разрешены `BasisSyncedTransform`, `BasisPickupSyncNetworking` и `BasisNetworkShim`. Сетевые адаптеры Cilbox добавляются при сборке автоматически; см. [Скрипты на аватарах](/ru/docs/scripting/avatar-scripting).

@@ -30,8 +30,8 @@ Im Play Mode zeigt der Inspector den aktuellen Sync-Zustand (Owner, Buffer-Tiefe
 
 ## Cilbox
 
-Cilbox-Skripte können nicht von den Sync-Komponenten erben, aber neben ihnen existieren: Lassen Sie **Basis Synced Transform** das Objekt bewegen und verwenden Sie für alles andere einen `BasisNetworkShim`.
+Cilbox-Skripte können für eigene Nachrichten und Callbacks von `BasisNetworkBehaviour` erben oder `BasisNetworkShim` neben fertigen Sync-Komponenten verwenden. Dies ermöglicht keine Vererbung von `BasisSyncedObject` oder den Sync-Komponenten; lassen Sie **Basis Synced Transform** das Objekt bewegen.
 
 ## Avatare
 
-Avatare erlauben `BasisSyncedTransform`, `BasisPickupSyncNetworking` und `BasisNetworkShim`. Siehe [Avatar-Scripting](/de/docs/scripting/avatar-scripting).
+Avatare erlauben `BasisSyncedTransform`, `BasisPickupSyncNetworking` und `BasisNetworkShim`. Cilbox-Netzwerkadapter werden beim Build automatisch hinzugefügt; siehe [Avatar-Scripting](/de/docs/scripting/avatar-scripting).

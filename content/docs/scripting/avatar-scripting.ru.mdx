@@ -60,8 +60,58 @@ void Update()
 
 ## Синхронизация состояния аватара
 
-- Собственные значения: получите `BasisNetworkShim` и отправляйте [сетевые события](/ru/docs/scripting/networking/network-events#cilbox) от владельца, затем применяйте их на каждом клиенте.
+- Собственные значения: используйте один из двух сетевых базовых классов ниже или оставьте существующий `BasisNetworkShim`. Отправляйте от носителя и применяйте полученное состояние на каждом клиенте.
 - Движущиеся части: `BasisSyncedTransform` разрешён на аватарах.
+
+## Сетевые подклассы [#networking-subclasses]
+
+Для сети аватаров наследуйтесь от `BasisNetworkAvatarBehaviour` из `Basis.Scripts.Networking.Behaviour` и пометьте класс `[Cilboxable]`. Используйте `NetworkMessageSend` / `OnNetworkMessageReceived`, `NetworkMessageSendDirect` / `OnDirectNetworkMessageReceived`, `OnNetworkReady(bool isLocallyOwned)`, `OnNetworkTerminated(bool wasLocallyOwned)` и `ServerReductionSystemMessageSend` / `OnNetworkMessageServerReductionSystem(byte[] buffer)`.
+
+```csharp title="AvatarSignal.cs (Cilbox, avatar)"
+using Basis.Network.Core;
+using Basis.Scripts.Networking.Behaviour;
+using Cilbox;
+using UnityEngine;
+
+[Cilboxable]
+public class AvatarSignal : BasisNetworkAvatarBehaviour
+{
+    public GameObject effect;
+    bool ready;
+    bool locallyOwned;
+
+    public override void OnNetworkReady(bool isLocallyOwned)
+    {
+        ready = true;
+        locallyOwned = isLocallyOwned;
+    }
+
+    public override void OnNetworkTerminated(bool wasLocallyOwned)
+    {
+        ready = false;
+        locallyOwned = false;
+    }
+
+    public void SetEffect(bool enabled)
+    {
+        if (!ready || !locallyOwned) return;
+        effect.SetActive(enabled);
+        NetworkMessageSend(new[] { enabled ? (byte)1 : (byte)0 }, DeliveryMethod.ReliableOrdered, null);
+    }
+
+    public override void OnNetworkMessageReceived(ushort sender, byte[] buffer, DeliveryMethod method)
+    {
+        if (buffer == null || buffer.Length == 0) return;
+        effect.SetActive(buffer[0] != 0);
+    }
+}
+```
+
+`BasisNetworkBehaviour` с атрибутом `[Cilboxable]` также работает на аватарах. Basis автоматически привязывает адаптер аватара и направляет `SendCustomNetworkEvent` и `SendCustomNetworkEventDirect` через транспорт аватара в `OnNetworkMessage` и `OnDirectNetworkMessage`. Каждый экземпляр скрипта получает свой `MessageIndex`, даже если несколько скриптов находятся на одном GameObject; в этом режиме `NetworkID` возвращает этот индекс.
+
+<Callout type="info">
+В универсальном API на аватарах `IsLocalOwner()` означает, что аватар принадлежит локальному игроку. `TakeOwnership()` не может передать аватар; `TakeOwnershipAsync()` успешен только для носителя, а `RequestWhoIsOwnershipAsync()` сообщает связанного игрока. Обратные вызовы владения объектом (`OnOwnershipTransfer` и `OnServerOwnershipDestroyed`) в этом режиме не срабатывают. Отправляйте управляемое носителем состояние только с его клиента, затем применяйте полученное состояние на каждом клиенте.
+</Callout>
 
 ## Вкладка настроек на аватаре
 

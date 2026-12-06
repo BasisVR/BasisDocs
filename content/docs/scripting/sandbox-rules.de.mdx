@@ -11,7 +11,11 @@ Cilbox interpretiert den kompilierten Code Ihres Skripts in einer Sandbox. Das m
 
 - Kein `LateUpdate`, `OnGUI`, `OnAnimatorIK`, `OnParticleCollision` und keine Coroutines. Verwenden Sie `Update` und [verzögerte Ereignisse](/de/docs/scripting/common-usages#timers-and-delayed-events).
 - Das erste `OnEnable` wird verworfen. Initialisieren Sie in `Start` und räumen Sie in `OnDestroy` auf.
-- Erben Sie nicht von `BasisNetworkBehaviour`. Der Proxy, der Ihr Skript ersetzt, ist keines. Verwenden Sie `BasisNetworkShim` (siehe [Netzwerkereignisse](/de/docs/scripting/networking/network-events#cilbox)).
+- Mit `[Cilboxable]` markierte Cilbox-Skripte können von `BasisNetworkBehaviour` oder in der Avatar-Sandbox von `BasisNetworkAvatarBehaviour` erben. `BasisNetworkShim` bleibt für Skripte mit einer separaten Netzwerkkomponente unterstützt. [Netzwerkereignisse](/de/docs/scripting/networking/network-events#cilbox).
+
+<Callout type="warn">
+Lesen oder schreiben Sie auf einem interpretierten `BasisNetworkBehaviour`-Empfänger (`this`, einschließlich über Hilfsmethoden oder Arrays weitergereichter Aliase) keine geerbten Netzwerk-Zustandsfelder wie `HasNetworkID`, `IsOwnedLocallyOnServer` oder `CurrentOwnerId`. Diese Felder gehören zum nativen Adapter; der Editor-Scanner und der Build-Hook lehnen diesen Zugriff ab. Nutzen Sie `OnNetworkReady()` für die Bereitschaft, `NetworkID` für die ID, `IsLocalOwner()` für die Ownership sowie Ownership-Methoden oder -Callbacks. Bestehende Feldzugriffe über eine echte native `BasisNetworkShim`-Referenz bleiben unterstützt.
+</Callout>
 
 ## Structs teilen sich ihren Wert
 

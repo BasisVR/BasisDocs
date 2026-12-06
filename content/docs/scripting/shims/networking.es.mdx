@@ -5,7 +5,7 @@ description: BasisNetworkShim, BasisNetworkTimeShim, BasisSharedRandomShim, Basi
 
 ## BasisNetworkShim
 
-La forma de Cilbox de enviar eventos de red y seguir la propiedad. Guía completa: [Redes](/es/docs/scripting/networking).
+`BasisNetworkShim` sigue siendo una alternativa compatible: obténgalo con `GetComponent<BasisNetworkShim>()` o `SafeUtil.MakeNetworkable(this)` y suscríbase a sus eventos. Los scripts que ya usan un shim no necesitan migrar. [Eventos de red](/es/docs/scripting/networking/network-events#cilbox).
 
 ```csharp
 using Basis;

@@ -11,7 +11,11 @@ Cilboxはスクリプトのコンパイル済みコードをサンドボック�
 
 - `LateUpdate`、`OnGUI`、`OnAnimatorIK`、`OnParticleCollision`、コルーチンは使えません。`Update`と[遅延イベント](/ja/docs/scripting/common-usages#timers-and-delayed-events)を使用してください。
 - 最初の`OnEnable`は呼ばれません。セットアップは`Start`で、後片付けは`OnDestroy`で行ってください。
-- `BasisNetworkBehaviour`を継承しないでください。スクリプトを置き換えるプロキシは`BasisNetworkBehaviour`ではありません。`BasisNetworkShim`を使用してください（[ネットワークイベント](/ja/docs/scripting/networking/network-events#cilbox)を参照）。
+- `[Cilboxable]`を付けたCilboxスクリプトは`BasisNetworkBehaviour`を継承できます。Avatarサンドボックスでは`BasisNetworkAvatarBehaviour`も継承できます。別のネットワークコンポーネントを使うスクリプト向けに、`BasisNetworkShim`も引き続きサポートされます。 [ネットワークイベント](/ja/docs/scripting/networking/network-events#cilbox).
+
+<Callout type="warn">
+インタープリターで実行される`BasisNetworkBehaviour`の受信側（`this`、およびヘルパーメソッドや配列を介した別名参照）から、`HasNetworkID`、`IsOwnedLocallyOnServer`、`CurrentOwnerId`などの継承したネットワーク状態フィールドを読み書きしないでください。これらはネイティブアダプターのフィールドであり、エディターのスキャナーとビルドフックがこのアクセスを拒否します。準備状態は`OnNetworkReady()`、IDは`NetworkID`、所有権は`IsLocalOwner()`や所有権メソッド、コールバックで扱ってください。実際のネイティブ`BasisNetworkShim`参照を介した既存のフィールドアクセスは引き続きサポートされます。
+</Callout>
 
 ## 構造体は値を共有する
 

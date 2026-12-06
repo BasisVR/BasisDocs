@@ -25,7 +25,7 @@ Cilboxスクリプトは`[Cilboxable]`でマークされた`MonoBehaviour`で、
 - コンテンツを読み込むどのBasisクライアントでも動作します。クライアントのビルドは不要です。
 - サンドボックス化されています。ホワイトリストに登録された型とメソッドしか呼び出せず、コンテンツがプレイヤーのマシンに害を与えることはできません。
 - コードがインタープリターで実行されるため、Nativeより遅くなります。
-- 基底クラスの代わりにシムを使用します。例えば`BasisNetworkBehaviour`を継承する代わりに`BasisNetworkShim`を使います。
+- `[Cilboxable]`を付けたCilboxスクリプトは`BasisNetworkBehaviour`を継承できます。Avatarサンドボックスでは`BasisNetworkAvatarBehaviour`も継承できます。別のネットワークコンポーネントを使うスクリプト向けに、`BasisNetworkShim`も引き続きサポートされます。
 
 **ユーザーコンテンツを作る**場合はCilboxを使用してください。他の人が読み込むワールド、プロップ、アバターが対象です。
 
@@ -38,7 +38,7 @@ Cilboxスクリプトは`[Cilboxable]`でマークされた`MonoBehaviour`で、
 | マーク | なし | `[Cilboxable]` |
 | API | すべて | サンドボックスごとのホワイトリスト |
 | 速度 | ネイティブ | インタープリター、かなり遅い |
-| ネットワーク | `BasisNetworkBehaviour`を継承 | `BasisNetworkShim`を使用 |
+| ネットワーク | `BasisNetworkBehaviour`を継承 | `BasisNetworkBehaviour`を継承、または`BasisNetworkShim`を使用 |
 | 持っている人 | あなたのビルドのプレイヤー | コンテンツを読み込んだ全員 |
 
 ## 同じスクリプトを両方の方法で
@@ -51,6 +51,7 @@ public class Door : BasisNetworkBehaviour
 {
     public override void OnNetworkMessage(ushort sender, byte[] buffer, DeliveryMethod method)
     {
+        if (buffer == null || buffer.Length == 0) return;
         gameObject.SetActive(buffer[0] != 0);
     }
 }
@@ -60,21 +61,13 @@ public class Door : BasisNetworkBehaviour
 using Basis;
 using Basis.Network.Core;
 using Cilbox;
-using UnityEngine;
 
 [Cilboxable]
-public class Door : MonoBehaviour
+public class Door : BasisNetworkBehaviour
 {
-    BasisNetworkShim net;
-
-    void Start()
+    public override void OnNetworkMessage(ushort sender, byte[] buffer, DeliveryMethod method)
     {
-        net = GetComponent<BasisNetworkShim>();
-        net.NetworkMessageReceived += OnMessage;
-    }
-
-    void OnMessage(ushort sender, byte[] buffer, DeliveryMethod method)
-    {
+        if (buffer == null || buffer.Length == 0) return;
         gameObject.SetActive(buffer[0] != 0);
     }
 }

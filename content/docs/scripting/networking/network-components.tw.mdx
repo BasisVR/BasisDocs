@@ -30,8 +30,8 @@ import { Callout } from 'fumadocs-ui/components/callout';
 
 ## Cilbox
 
-Cilbox 腳本無法繼承同步元件，但可以與它們並存：讓 **Basis Synced Transform** 移動物件，其他所有事情則使用 `BasisNetworkShim`。
+Cilbox 腳本可以繼承 `BasisNetworkBehaviour` 來處理自訂訊息和回呼，或在現成同步元件旁使用 `BasisNetworkShim`。這並不支援繼承 `BasisSyncedObject` 或同步元件；請讓 **Basis Synced Transform** 移動物件。
 
 ## 虛擬形象
 
-虛擬形象允許使用 `BasisSyncedTransform`、`BasisPickupSyncNetworking` 和 `BasisNetworkShim`。請參閱[虛擬形象腳本](/tw/docs/scripting/avatar-scripting)。
+虛擬形象允許使用 `BasisSyncedTransform`、`BasisPickupSyncNetworking` 和 `BasisNetworkShim`。Cilbox 網路配接器會在建置時自動加入；請參閱 [虛擬形象腳本](/tw/docs/scripting/avatar-scripting).

@@ -90,5 +90,5 @@ public class SyncedToggle : MonoBehaviour
 - 참여하는 플레이어는 소유자에게서만 현재 값을 받습니다. 메시지가 전체 상태를 담고 있어서 같은 `OnMessage`가 실시간 변경과 따라잡기를 모두 처리합니다.
 
 <Callout type="info">
-Native 버전: `BasisNetworkBehaviour`를 상속하고, shim 이벤트를 `OnNetworkMessage`와 `OnPlayerJoined` 오버라이드로 바꾸고, `TakeOwnership()`과 `SendCustomNetworkEvent`를 직접 호출하세요.
+네이티브와 Cilbox 스크립트 모두에서 `BasisNetworkBehaviour`와 오버라이드를 사용할 수도 있습니다. Cilbox에서는 `[Cilboxable]`을 유지하고, `OnNetworkReady`로 준비 상태를 추적하며, 상속된 상태 필드 읽기를 지원되는 메서드로 바꾸세요. 참조: [네트워크 이벤트](/ko/docs/scripting/networking/network-events#cilbox).
 </Callout>

@@ -20,6 +20,10 @@ The server decides ownership and two players can never both own an object.
 | `currentOwnedPlayer` | The owner as a `BasisNetworkPlayer`. |
 | `HasNetworkID` | False until the object is network ready. Ownership is meaningless before that. |
 
+<Callout type="warn">
+On an interpreted `BasisNetworkBehaviour` receiver (`this`, including aliases passed through helpers or arrays), do not read or write inherited network state fields such as `HasNetworkID`, `IsOwnedLocallyOnServer` or `CurrentOwnerId`. These fields belong to the native adapter, and the editor scanner and build hook reject this access. Use `OnNetworkReady()` to track readiness, `NetworkID` for the ID, `IsLocalOwner()` for ownership, and ownership methods or callbacks. Existing field access through a real native `BasisNetworkShim` reference remains supported.
+</Callout>
+
 ## Taking ownership
 
 ```csharp title="Native"
